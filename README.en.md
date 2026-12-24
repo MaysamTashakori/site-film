@@ -16,6 +16,7 @@ The page runs on a virtual clock. Every frame moves it by 1/30 second, so its ow
 
 - **On the beat.** Times in a plan are beats, so cuts and clicks always land on the music.
 - **Your song or its own.** It measures the song, puts the first strong beat on the first cut and the song's ending on the closing logo. Without a song it makes a quiet bed in code, with nothing to license.
+- **Music for a finished film.** `score film.mp4 song.mp3` finds the cuts of any film and lays the beats on them. The picture is copied, not encoded again; `--keep 1` keeps the voice and lowers the song under it.
 - **A real phone view.** The tall film is shot at phone size. It is not a crop.
 - **Several people in one film.** Each scene opens with the account of one role, and the role is named above the title.
 - **Careful by default.** Requests that would change data are blocked, password fields are never filled, and private parts can be blurred or hidden.

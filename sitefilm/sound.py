@@ -30,7 +30,7 @@ def measure(path):
 
 def lay(song, m, cuts, end, total):
     """Put the first strong beat on the first cut and the song's own ending on the closing logo; the middle is shortened by whole beats."""
-    x = load(song); B = 60 / m['bpm']; T = np.arange(int(total * R)) / R; a = m['first'] - cuts[0]; z = m['last'] + B - (end + 4 * B)
+    x = song if isinstance(song, np.ndarray) else load(song); B = 60 / m['bpm']; T = np.arange(int(total * R)) / R; a = m['first'] - cuts[0]; z = m['last'] + B - (end + 4 * B)
     def take(o): i = ((T + o) * R).astype(int); y = x[np.clip(i, 0, len(x) - 1)]; y[(i < 0) | (i >= len(x))] = 0; return y
     y = take(a); k = round((z - a) / B)
     if k > 0:                                               # longer than the film: jump k beats ahead, where both sides sound most alike
@@ -69,13 +69,17 @@ def bed(bpm, cuts, end, total, clicks):
     T = np.arange(N) / R; return L[:N] * (np.minimum(1, T / .5) * np.clip((total - T) / 1.6, 0, 1))[:, None]
 
 
+def level(y, want):
+    """The same loudness for every film, with a soft ceiling; returns the sound and the loudness it had."""
+    s = sp.run(['ffmpeg', '-hide_banner', '-y', '-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=y.astype(np.float32).tobytes(), capture_output=True).stderr.decode(errors='ignore'); lu = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', s)[-1])
+    y = np.clip(y * 10 ** ((want - lu) / 20), -4, 4); return np.where(np.abs(y) > .7, np.sign(y) * (.7 + .14 * np.tanh((np.abs(y) - .7) / .14)), y), lu
+
+
 def make(plan, j, out):
     """Write the sound file at a level that phones and Instagram play evenly."""
     f = plan.music.get('file')
     if f: m = measure(plan.file(f)); m.update({k: plan.music[k] for k in ('bpm', 'first', 'last') if k in plan.music}); y = lay(plan.file(f), m, j['cuts'], j['end'], j['total'])
     else: y = bed(plan.bpm, j['cuts'], j['end'], j['total'], j['clicks'])
-    raw = y.astype(np.float32).tobytes(); I = ['ffmpeg', '-hide_banner', '-y', '-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-']
-    s = sp.run(I + ['-af', 'ebur128', '-f', 'null', '-'], input=raw, capture_output=True).stderr.decode(errors='ignore'); lu = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', s)[-1]); want = -14.5 if f else -16
-    y = np.clip(y * 10 ** ((want - lu) / 20), -4, 4); y = np.where(np.abs(y) > .7, np.sign(y) * (.7 + .14 * np.tanh((np.abs(y) - .7) / .14)), y)   # soft ceiling
+    want = -14.5 if f else -16; y, lu = level(y, want)
     with wave.open(str(out), 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((y * 32767).astype('<i2').tobytes())
     return lu, want

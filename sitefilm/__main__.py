@@ -7,7 +7,9 @@
   python -m sitefilm film  film.json [--every 15]  film the pages (unchanged scenes are kept)
   python -m sitefilm still film.json               a sheet of pictures, to look at before rendering
   python -m sitefilm cut   film.json [--shape wide|tall] [--jobs 2]   render the film with sound
-  python -m sitefilm all   film.json               film, sheet and cut"""
+  python -m sitefilm all   film.json               film, sheet and cut
+  python -m sitefilm score film.mp4 song.mp3 [--out new.mp4] [--from 30] [--keep 1] [--cuts 3.6,8.4]
+                                                   put a song on a finished film, on its cuts"""
 import argparse, json, shutil, subprocess as sp, sys
 from pathlib import Path
 from .plan import Plan, PlanError, SHAPES, timeline, FPS
@@ -26,8 +28,9 @@ def join(plan, shape, jobs, log=print):
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser(prog='sitefilm', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('do', choices=['init', 'check', 'beat', 'session', 'film', 'still', 'cut', 'all', '_part']); a.add_argument('target')
+    a = argparse.ArgumentParser(prog='sitefilm', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('do', choices=['init', 'check', 'beat', 'session', 'film', 'still', 'cut', 'all', 'score', '_part']); a.add_argument('target'); a.add_argument('song', nargs='?')
     a.add_argument('--shape', choices=list(SHAPES)); a.add_argument('--jobs', type=int, default=2); a.add_argument('--part', type=int, default=0); a.add_argument('--every', type=int, default=1); a.add_argument('--scene', action='append', default=[]); a.add_argument('--device', choices=['desktop', 'phone']); a.add_argument('--force', action='store_true'); a.add_argument('--at'); a.add_argument('--person'); a.add_argument('--out')
+    a.add_argument('--from', type=float, dest='start', help='second of the song to start from'); a.add_argument('--keep', type=float, default=0, help='how much of the own sound of the film stays, 0 to 1'); a.add_argument('--cuts', help='seconds of the cuts, if the measured ones are wrong'); a.add_argument('--bpm', type=float)
     o = a.parse_args(argv)
     try:
         if o.do == 'init':
@@ -39,6 +42,10 @@ def main(argv=None):
             m = measure(o.target); print(json.dumps(m)); print(f'one beat = {60 / m["bpm"]:.3f} s. In film.json: "music": {{"file": "...", "bpm": {m["bpm"]}}}'); return 0
         for x in ('ffmpeg', 'ffprobe'):
             if not shutil.which(x): raise PlanError(f'{x} is not installed')
+        if o.do == 'score':
+            from .score import score
+            if not o.song: raise PlanError('score needs a film and a song')
+            score(o.target, o.song, o.out, o.start, [float(x) for x in o.cuts.split(',')] if o.cuts else None, o.bpm, o.keep); return 0
         p = Plan(o.target); shapes = [o.shape] if o.shape else list(SHAPES)
         if o.do == 'session':
             from .camera import sign_in

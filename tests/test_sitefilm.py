@@ -1,7 +1,7 @@
-import copy, functools, http.server, json, math, shutil, struct, tempfile, threading, unittest, wave
+import copy, functools, http.server, json, math, shutil, struct, subprocess as sp, tempfile, threading, unittest, wave
 from pathlib import Path
 import numpy as np
-from sitefilm import camera, cut, sound
+from sitefilm import camera, cut, score, sound
 from sitefilm.plan import Plan, PlanError, timeline, FPS
 
 SAMPLE = Path(__file__).parent.parent / 'examples' / 'zibato'
@@ -49,6 +49,34 @@ class SoundTest(Base):
         o = self.tmp / 'o.wav'; sound.make(self.plan(), dict(cuts=[3.6, 8.4], clicks=[5.0], end=14, total=18), o)
         with wave.open(str(o)) as w: y = np.frombuffer(w.readframes(w.getnframes()), '<i2'); self.assertAlmostEqual(w.getnframes() / w.getframerate(), 18, places=2)
         self.assertGreater(np.abs(y).max(), 6000); self.assertLess(np.abs(y).max(), 28000)
+
+
+class ScoreTest(SoundTest):
+    test_measures_tempo_and_beats = test_song_starts_on_the_first_cut = test_own_bed_is_not_silent_and_not_clipped = None
+    def film(self, cuts, total, tone=False):
+        """Plain grey pictures that change at the given seconds, and a tone from 4 to 6 seconds when asked."""
+        f = self.tmp / 'film.mp4'; s = ['-f', 'lavfi', '-i', f"aevalsrc='.3*sin(2*PI*1700*t)*between(t,4,6)':d={total}"] if tone else []
+        raw = b''.join(bytes([40 * (sum(k / 30 >= c - .001 for c in cuts) % 5)]) * 4096 for k in range(int(total * 30)))
+        sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '64x64', '-r', '30', '-i', '-', *s, '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-shortest', str(f)], input=raw, check=True); return f
+    def picture(self, f): return sp.run(['ffmpeg', '-v', 'error', '-i', str(f), '-map', '0:v', '-c', 'copy', '-f', 'md5', '-'], capture_output=True, check=True).stdout
+    def beats(self, f, times):
+        e = np.abs(sound.load(f)).max(1); R = sound.R
+        for t in times: self.assertGreater(e[int((t - .06) * R):int((t + .1) * R)].max(), 3 * e[int((t + .3) * R):int((t + .4) * R)].max() + .01, f'no beat at {t}')
+    def test_song_lands_on_the_cuts_of_a_finished_film(self):
+        cuts = [2.3, 6.5, 10.1, 14.9, 19.1]; f = self.film(cuts, 24); r = score.score(f, self.song(100, 3, 90), log=lambda *a: 0)
+        self.assertEqual((r['found'], r['on']), (5, 5)); np.testing.assert_allclose(r['cuts'], cuts, atol=.05); self.beats(r['out'], cuts); self.assertEqual(self.picture(f), self.picture(r['out'])); self.assertEqual(r['out'].name, 'film-song.mp4'); self.assertEqual(list(self.tmp.glob('*.part.*')), [])
+    def test_short_song_is_repeated_on_the_beat(self):
+        f = self.film([2.4, 7.2, 40.8], 45); r = score.score(self.song(100, 1, 24), f, log=lambda *a: 0); self.beats(r['out'], [2.4 + .6 * i for i in range(0, 64)])
+    def test_own_sound_stays_when_asked(self):
+        f = self.film([2.4, 7.2], 12, True); s = self.song(100, 1, 40); tone = lambda o: abs((sound.load(o)[int(4.5 * sound.R):int(5.5 * sound.R), 0] * np.exp(-2j * np.pi * 1700 * np.arange(sound.R) / sound.R)).mean())
+        a, b = (tone(score.score(f, s, self.tmp / f'{k}.mp4', keep=k, log=lambda *a: 0)['out']) for k in (0, 1)); self.assertGreater(b, 10 * a)
+    def test_song_steps_back_only_under_the_own_sound(self):
+        R = sound.R; own = np.zeros((6 * R, 2)); own[2 * R:4 * R] = .1; y = score.duck(np.ones((6 * R, 2)), own, 0)[:, 0]
+        self.assertAlmostEqual(y[3 * R], .3, places=2); self.assertAlmostEqual(y[R], 1, places=2); self.assertAlmostEqual(y[5 * R], 1, places=2); self.assertLess(y[2 * R], .4)
+    def test_wrong_files_are_named(self):
+        s = self.song(100, 1, 24); f = self.film([2.4], 6)
+        for a, b, o in ((s, s, None), (f, self.tmp / 'no.mp3', None), (f, s, f)):
+            with self.assertRaises(PlanError): score.score(a, b, o)
 
 
 class BrowserTest(Base):

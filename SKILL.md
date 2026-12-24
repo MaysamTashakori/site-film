@@ -1,13 +1,13 @@
 ---
 name: site-film
-description: «فیلم سایت», professional films of a running website or panel. The real pages are filmed frame by frame on desktop and phone (clicks, typing, sliders, charts, scroll) and cut with logo, titles, pointer, camera and music on the beat into 1920×1080 for presentations and 1080×1920 for Instagram. Use for «فیلم از کارکرد سایت», «فیلم‌برداری سایت», «کلیپ سایت», «موشن گرافیک», «ریلز محصول», «دموی ویدیویی», product walkthrough, screen demo, app promo or launch film of any web product.
+description: «فیلم سایت», professional films of a running website or panel. The real pages are filmed frame by frame on desktop and phone (clicks, typing, sliders, charts, scroll) and cut with logo, titles, pointer, camera and music on the beat into 1920×1080 for presentations and 1080×1920 for Instagram. Use for «فیلم از کارکرد سایت», «فیلم‌برداری سایت», «کلیپ سایت», «موشن گرافیک», «ریلز محصول», «دموی ویدیویی», and for putting a song on ANY finished film («صداگذاری», «آهنگ روی فیلم», «موسیقی بگذار», add music to a video). Also product walkthrough, screen demo, app promo or launch film of any web product.
 ---
 
 # فیلم سایت (site-film)
 
 Films real pages, never mock-ups. The tool is the `sitefilm` package in this folder; the plan is one `film.json`. Every option: `docs/PLAN.md`. Working sample: `examples/zibato` (three roles: customer, stylist, manager).
 
-Run commands from this folder: `python -m sitefilm <init|check|beat|session|film|still|cut|all> …`. Needs Python 3.10+, `requirements.txt`, a Chromium browser and ffmpeg.
+Run commands from this folder: `python -m sitefilm <init|check|beat|session|film|still|cut|all|score> …`. Needs Python 3.10+, `requirements.txt`, a Chromium browser and ffmpeg.
 
 ## Method
 
@@ -19,6 +19,18 @@ Run commands from this folder: `python -m sitefilm <init|check|beat|session|film
 6. **Make.** `all`. Then look at `still` again and play the files. State length, size and what was not checked.
 
 Fix one scene with `film … --scene <id>`; unchanged scenes are kept.
+
+## A song on a finished film
+
+`python -m sitefilm score film.mp4 song.m4a` when the film already exists and only needs music. No plan is needed, and the order of the two files does not matter.
+
+1. The changes of the picture are found, the beats of the song are laid on them, and the song closes with the last picture. A long song is shortened and a short one repeated by whole beats.
+2. The picture is copied, never encoded again. The result is `film-song.mp4` beside the film; the original stays.
+3. Options: `--out`, `--from 30` (start in the song), `--keep 1` (keep the voice of the film; the song steps back under it), `--cuts 3.6,8.4` and `--bpm` (when the measured ones are wrong).
+4. Read the report: "18 of 23 picture changes on the beat". Below half, look at the cuts and give `--cuts`. A film cut at another tempo cannot match everywhere; say so.
+5. For a user who does not type commands: `python -m sitefilm.drop` asks for the two files in windows.
+
+If the film was made with this tool and its plan is at hand, set `music` in the plan and run `cut` instead: every cut is then exact.
 
 ## Rules
 
