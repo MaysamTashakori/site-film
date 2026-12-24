@@ -1,0 +1,41 @@
+{
+ "name": "zibato",
+ "base": "http://localhost:8027",
+ "dir": "rtl",
+ "theme": "dark",
+ "brand": {
+  "name": "زیباتو آنلاین", "latin": "Zibato Online", "slogan": "نوبت آرایشگاه آنلاین در چند ثانیه", "last": "zibatoonline.ir",
+  "logo": "logo.svg", "address": "zibatoonline.ir",
+  "colors": { "bg": "#070708", "bg2": "#4a3a1c", "accent": "#f6cf84", "second": "#d9a54e" }
+ },
+ "music": { "bpm": 100 },
+ "storage": { "zibato-identity": "coal", "zibato-theme": "dark" },
+ "hide": [".zb-fab", "#zPwa", ".panel-theme", "#hmTheme", ".hm-count"],
+ "people": {
+  "customer": { "label": "مشتری", "session": "private/customer.json" },
+  "stylist": { "label": "آرایشگر", "session": "private/stylist.json" },
+  "manager": { "label": "مدیر سالن", "session": "private/manager.json" }
+ },
+ "scenes": [
+  { "id": "home", "as": "customer", "url": "/", "css": ".zb-door .zb-now{display:none!important}@media(min-width:900px){.zb-door{grid-template-columns:1fr 1fr!important}}", "title": "یافتن سالن", "accent": "و ساعت خالی", "text": "انتخاب شهر و خدمت", "beats": 8,
+    "do": [ { "at": 3, "scroll": "h2:has-text('چه خدمتی')", "over": 4, "offset": 110 } ] },
+  { "id": "salon", "as": "customer", "url": "/s/QAUN2Y/", "title": "صفحه سالن", "accent": "با ساعت آزاد", "text": "خدمت، قیمت و نشانی", "beats": 8,
+    "do": [ { "at": 1, "scroll": ".bp-days", "over": 2, "offset": 250, "only": "phone" }, { "at": 4, "click": "button.zs-day:has-text('سه‌شنبه')" } ] },
+  { "id": "book", "as": "customer", "url": "/s/QAUN2Y/book/", "title": "رزرو", "accent": "بدون تماس", "text": "خدمت، روز و ساعت", "beats": 12,
+    "do": [ { "at": 2, "click": ".fl-svc >> nth=0" }, { "at": 4, "click": "#flGo" }, { "at": 7, "click": "#flDays button >> nth=5" }, { "at": 10, "click": "#flTimes button >> nth=0" } ] },
+  { "id": "ticket", "as": "customer", "url": "/s/QAUN2Y/book/success/60/", "title": "بلیت نوبت", "accent": "با کد و QR", "text": "یادآوری ۲۴ و ۲ ساعت قبل", "beats": 8,
+    "do": [ { "at": 3, "scroll": 560, "over": 3, "only": "desktop" }, { "at": 3, "scroll": 680, "over": 3, "only": "phone" } ] },
+  { "id": "day", "as": "stylist", "url": "/s/QAUN2Y/stylist/panel/", "title": "روز کاری", "accent": "در یک نگاه", "text": "نوبت بعدی و برنامه امروز", "beats": 10,
+    "do": [ { "at": 3, "scroll": ".zo-ringcal", "over": 2, "offset": 130 }, { "at": 7, "click": ".zo-ringcal button[aria-label='روز قبل'], .zo-ringcal button:has-text('روز قبل')" } ] },
+  { "id": "queue", "as": "stylist", "url": "/s/QAUN2Y/stylist/panel/", "title": "صف امروز", "accent": "مرحله به مرحله", "text": "ثبت، تایید، انجام و تسویه", "beats": 8,
+    "do": [ { "at": 0, "over": 0, "scroll": "h2:has-text('صف امروز')", "offset": 170 }, { "at": 3, "click": ".zo-tile:has-text('پیش رو')" } ] },
+  { "id": "dashboard", "as": "manager", "url": "/s/QAUN2Y/manage/", "title": "داشبورد", "accent": "سالن", "text": "نوبت بعدی و ظرفیت روز", "beats": 6,
+    "do": [ { "at": 3, "hover": ".zo-act:has-text('تقویم')", "only": "desktop" } ] },
+  { "id": "team", "as": "manager", "url": "/s/QAUN2Y/manage/", "title": "تیم هوشمند", "accent": "۱۲ ایجنت", "text": "یادآوری، تایید و پیگیری مشتری", "beats": 8,
+    "do": [ { "at": 0, "over": 0, "scroll": "h2:has-text('صف امروز')", "offset": 170 }, { "at": 3, "scroll": "h2:has-text('ایجنت‌ها')", "over": 2, "offset": 230 } ] },
+  { "id": "calendar", "as": "manager", "url": "/s/QAUN2Y/manage/calendar/", "title": "تقویم", "accent": "روز، هفته و ماه", "text": "همه نوبت‌ها در یک صفحه", "beats": 8,
+    "do": [ { "at": 2, "click": "section.nc button:text-is('هفته')", "settle": 1500, "only": "desktop" }, { "at": 5, "click": "section.nc button:text-is('ماه')", "settle": 1500, "only": "desktop" }, { "at": 3, "click": "section.nc button:text-is('ماه')", "settle": 1500, "only": "phone" } ] },
+  { "id": "studio", "as": "manager", "url": "/s/QAUN2Y/manage/studio/", "title": "استودیو برند", "accent": "پوستر و استوری", "text": "با نشان و رنگ سالن", "beats": 10,
+    "do": [ { "at": 2, "click": "[data-kind=story]" }, { "at": 5, "click": "label:has(input[value=burgundy])", "only": "desktop" }, { "at": 7, "click": "label:has(input[value=navy])", "only": "desktop" }, { "at": 4, "scroll": ".st-stage", "over": 3, "offset": 90, "only": "phone" } ] }
+ ]
+}

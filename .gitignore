@@ -1,0 +1,6 @@
+work/
+out/
+private/
+*-song.json
+__pycache__/
+*.pyc

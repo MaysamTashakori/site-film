@@ -1,0 +1,17 @@
+{
+  "name": "my-film",
+  "base": "http://localhost:3000",
+  "dir": "ltr",
+  "brand": {
+    "name": "Your brand",
+    "slogan": "One short line",
+    "last": "yourbrand.com",
+    "address": "yourbrand.com",
+    "colors": { "bg": "#0a1512", "bg2": "#17382c", "accent": "#ffc45c", "second": "#6fd3a6" }
+  },
+  "music": { "bpm": 100 },
+  "scenes": [
+    { "id": "home", "url": "/", "title": "Your site", "accent": "at a glance", "text": "What it does, in one line", "beats": 8,
+      "do": [ { "at": 3, "scroll": 600, "over": 3 } ] }
+  ]
+}
