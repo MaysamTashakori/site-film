@@ -45,10 +45,10 @@ python -m playwright install chromium
 
 ## فیلم سایت خودتان
 
-۱. `python -m sitefilm init my-film` پوشه و نقشه خام را می‌سازد.
-۲. در `film.json` نشانی سایت، نام، لوگو، رنگ‌ها و صحنه‌ها را بنویسید.
-۳. `film … --every 15` آزمایش سریع است و `still` یک برگه عکس از همه صحنه‌ها می‌دهد.
-۴. وقتی برگه خوب بود، `all` فیلم نهایی را در `my-film/out` می‌سازد.
+1. `python -m sitefilm init my-film` پوشه و نقشه خام را می‌سازد.
+2. در `film.json` نشانی سایت، نام، لوگو، رنگ‌ها و صحنه‌ها را بنویسید.
+3. `film … --every 15` آزمایش سریع است و `still` یک برگه عکس از همه صحنه‌ها می‌دهد.
+4. وقتی برگه خوب بود، `all` فیلم نهایی را در `my-film/out` می‌سازد.
 
 نقشه کامل فیلم زیباتو با ده صحنه: [examples/zibato/film.json](examples/zibato/film.json)
 
